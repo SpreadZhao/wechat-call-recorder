@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="me.spreadzhao.wechatrec" android:versionCode="2" android:versionName="0.2">
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="37"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING"/>
+    <uses-permission android:name="android.permission.CAPTURE_VOICE_COMMUNICATION_OUTPUT"/>
+    <uses-permission android:name="android.permission.CAPTURE_AUDIO_OUTPUT"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <queries><package android:name="com.tencent.mm"/></queries>
+    <application android:name=".RecorderApp" android:label="微信通话录音" android:icon="@drawable/recording"
+        android:allowBackup="false" android:persistent="true" android:usesNonSdkApi="true"
+        android:theme="@android:style/Theme.Material.Light">
+        <activity android:name=".Home" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity>
+        <receiver android:name=".Unlocked" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
+        </receiver>
+    </application>
+</manifest>

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+keydir="${XDG_DATA_HOME:-$HOME/.local/share}/wechat-call-recorder"
+install -d -m 700 "$keydir"
+tools="$ANDROID_HOME/build-tools/37.0.0"
+platform="$ANDROID_HOME/platforms/android-37.0/android.jar"
+out=$(mktemp -d)
+trap 'rm -r -- "$out"' EXIT
+mkdir -p build "$out/classes" "$out/dex"
+"$tools/aapt2" compile --dir res -o "$out/res.zip"
+"$tools/aapt2" link -o "$out/base.apk" -I "$platform" --manifest AndroidManifest.xml --java "$out/generated" "$out/res.zip"
+find src "$out/generated" -name '*.java' > "$out/sources"
+javac -encoding UTF-8 --release 8 -Xlint:-options -classpath "$platform" -d "$out/classes" @"$out/sources"
+jar cf "$out/classes.jar" -C "$out/classes" .
+"$tools/d8" --min-api 34 --lib "$platform" --output "$out/dex" "$out/classes.jar"
+(cd "$out/dex" && zip -q "$out/base.apk" classes.dex)
+"$tools/zipalign" -f 4 "$out/base.apk" "$out/aligned.apk"
+if [[ ! -f "$keydir/local.p12" ]]; then
+    (umask 077; keytool -genkeypair -keystore "$keydir/local.p12" -storetype PKCS12 -alias recorder -storepass local-build -keyalg RSA -keysize 3072 -dname CN=WeChatRecorder -validity 10000)
+fi
+"$tools/apksigner" sign --ks "$keydir/local.p12" --ks-pass pass:local-build --out build/WeChatRecorder.apk "$out/aligned.apk"
+"$tools/apksigner" verify build/WeChatRecorder.apk
+cp -r module "$out/module"
+mkdir -p "$out/module/system/priv-app/WeChatRecorder"
+cp build/WeChatRecorder.apk "$out/module/system/priv-app/WeChatRecorder/WeChatRecorder.apk"
+(cd "$out/module" && zip -qr "$out/module.zip" .)
+mv "$out/module.zip" build/wechat-call-recorder.zip
