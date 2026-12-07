@@ -22,7 +22,12 @@
     in naw.lib.mkWorkspace {
       systems = [ system ];
       packages = [ pkgs.jdk21 sdk pkgs.zip pkgs.unzip pkgs.git pkgs.ripgrep ];
-      instructions = "Build with scripts/build inside the NAW shell. Record only WeChat calls.";
+      instructions = [
+        {
+          targets = [ "agents" ];
+          text = "Build with scripts/build inside the NAW shell. Record only WeChat calls.";
+        }
+      ];
       shellHook = ''
         export ANDROID_HOME="${sdk}/libexec/android-sdk"
         export JAVA_HOME="${pkgs.jdk21.home}"
