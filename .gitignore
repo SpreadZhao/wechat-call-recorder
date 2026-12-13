@@ -1,10 +1,6 @@
 .direnv/
-.agents/
-.claude/
-.codex/
 .naw/
 /AGENTS.md
-/CLAUDE.md
 /build/
 /.keys/
 *.p12
